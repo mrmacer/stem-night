@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1630" />
+  <title>STEM Night Challenge Hub</title>
+  <style>
+    :root{
+      --bg:#091326; --panel:#13264a; --panel2:#1c3768; --panel3:#0f2140;
+      --text:#eef6ff; --muted:#bfd0ea; --accent:#50d7ff; --accent2:#7dff91;
+      --gold:#ffd85b; --danger:#ff7e7e; --green:#1d7f42; --green2:#2aa85b;
+      --shadow:0 14px 36px rgba(0,0,0,.32); --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(125,255,145,.15), transparent 28%),
+        radial-gradient(circle at top left, rgba(80,215,255,.12), transparent 24%),
+        linear-gradient(180deg, #102040 0%, var(--bg) 100%);
+      min-height:100vh; overflow-x:hidden;
+    }
+    .wrap{max-width:1240px;margin:0 auto;padding:18px}
+    .hero{
+      position:relative; overflow:hidden; border-radius:30px; padding:22px;
+      background:linear-gradient(135deg, rgba(80,215,255,.16), rgba(125,255,145,.10));
+      border:1px solid rgba(255,255,255,.12); box-shadow:var(--shadow);
+      display:grid; grid-template-columns:1.3fr .7fr; gap:18px; align-items:center;
+    }
+    .hero::before{
+      content:"☘ ☘ ☘"; position:absolute; right:22px; top:10px; letter-spacing:10px;
+      opacity:.12; font-size:40px; transform:rotate(-8deg);
+    }
+    .brand-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+    .badge{
+      display:inline-flex;align-items:center;gap:8px; padding:8px 12px; border-radius:999px;
+      background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.12);
+      font-weight:800;font-size:.9rem;
+    }
+    .iu-dot{
+      width:12px;height:12px;border-radius:50%;
+      background:linear-gradient(135deg,var(--accent2),var(--accent));
+      box-shadow:0 0 14px rgba(125,255,145,.6);
+    }
+    .title{font-size:clamp(2rem,5vw,3.6rem);font-weight:900;line-height:1;margin:0 0 10px}
+    .subtitle{color:var(--muted);font-size:1.05rem;line-height:1.55;margin:0}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+    input, select, button{
+      border:0;border-radius:14px;padding:12px 14px;font-weight:800;font-size:1rem;
+    }
+    input, select{
+      background:rgba(255,255,255,.09); color:var(--text);
+      border:1px solid rgba(255,255,255,.14); min-width:170px;
+    }
+    select option{color:#111}
+    button{
+      cursor:pointer; background:linear-gradient(135deg,var(--accent),#9be7ff);
+      color:#08203b; box-shadow:var(--shadow);
+    }
+    button:hover{transform:translateY(-1px)}
+    button.ghost{
+      background:rgba(255,255,255,.08); color:var(--text);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    button.green{background:linear-gradient(135deg,var(--accent2),#b7ffc2)}
+    button.gold{background:linear-gradient(135deg,var(--gold),#ffeb9f)}
+    button.red{background:linear-gradient(135deg,#ff8f8f,#ffc1c1)}
+    .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:18px 0}
+    .tab{
+      background:rgba(255,255,255,.07); color:var(--text);
+      border:1px solid rgba(255,255,255,.10); border-radius:18px;
+      padding:14px 10px; font-weight:900; text-align:center;
+    }
+    .tab.active{background:rgba(125,255,145,.14);outline:3px solid rgba(125,255,145,.34)}
+    .screen{display:none} .screen.active{display:block}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .card{
+      background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);
+    }
+    .card h2,.card h3{margin-top:0}
+    .big-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+    .big-btn{
+      min-height:150px;border-radius:24px;padding:18px;text-align:left;font-size:1.18rem;
+      display:flex;flex-direction:column;justify-content:space-between;
+    }
+    .big-btn span{display:block;font-size:.95rem;opacity:.92;margin-top:8px}
+    .scoreline{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+    .counter{font-size:2.6rem;font-weight:900}
+    .tiny{color:var(--muted);font-size:.94rem}
+    .board{display:grid;grid-template-columns:repeat(16,22px);gap:4px;justify-content:start;margin-top:10px}
+    .cell{
+      width:22px;height:22px;border-radius:5px;background:#fff;border:1px solid rgba(255,255,255,.08);cursor:pointer;
+    }
+    .palette{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+    .swatch{width:34px;height:34px;border-radius:10px;border:2px solid rgba(255,255,255,.22);cursor:pointer}
+    .swatch.active{outline:3px solid white}
+    .maze{display:grid;grid-template-columns:repeat(6,56px);gap:8px;margin:14px 0}
+    .maze-cell{
+      width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+      font-size:1.8rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+    }
+    .program{min-height:60px;padding:10px;border-radius:16px;background:rgba(0,0,0,.2);margin:10px 0}
+    .cmd{display:inline-block;padding:8px 10px;border-radius:999px;margin:4px;background:rgba(80,215,255,.18);border:1px solid rgba(80,215,255,.34)}
+    .timerDisplay{font-size:clamp(3rem,10vw,7rem);text-align:center;font-weight:900;letter-spacing:2px;margin:18px 0}
+    .progress{height:22px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+    .progress>div{height:100%;width:100%;background:linear-gradient(90deg,var(--accent2),var(--gold))}
+    .leaderboard li{margin:8px 0}
+    .challenge-tile{
+      background:rgba(255,255,255,.06);border-radius:18px;padding:14px;border:1px solid rgba(255,255,255,.1);margin-top:12px;
+    }
+    .footer-note{text-align:center;color:var(--muted);margin:18px 0 10px}
+    .welcome{
+      position:fixed;inset:0;background:rgba(3,9,18,.94);
+      display:flex;align-items:center;justify-content:center;z-index:50;padding:18px;
+    }
+    .welcome-card{
+      max-width:860px;width:100%;padding:28px;border-radius:30px;background:
+      linear-gradient(135deg, rgba(42,168,91,.22), rgba(80,215,255,.12));
+      border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden;
+    }
+    .welcome-card::before,.welcome-card::after{content:"☘";position:absolute;font-size:120px;opacity:.08}
+    .welcome-card::before{left:24px;top:14px;transform:rotate(-12deg)}
+    .welcome-card::after{right:28px;bottom:10px;transform:rotate(10deg)}
+    .welcome-title{font-size:clamp(2rem,6vw,4rem);font-weight:900;margin:0 0 10px}
+    .welcome-sub{font-size:1.1rem;line-height:1.6;color:var(--muted);max-width:650px;margin:0 auto 18px}
+    .welcome-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+    .pill-list{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+    .pill{
+      padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);font-weight:800
+    }
+    .bonus-banner{
+      display:none;margin-top:14px;padding:16px;border-radius:20px;text-align:center;font-weight:900;
+      background:linear-gradient(135deg,#1f8c49,#3ac86f);box-shadow:0 8px 30px rgba(42,168,91,.35);
+      animation:pulse 1.1s ease-in-out infinite alternate;
+    }
+    @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.02)}}
+    .fullscreen-note{font-size:.9rem;color:var(--muted)}
+    .confetti{
+      position:fixed;top:-10px;width:10px;height:16px;opacity:.95;pointer-events:none;z-index:9999;animation:fall linear forwards;
+    }
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+    @media (max-width:960px){
+      .hero,.grid{grid-template-columns:1fr}
+      .tabs{grid-template-columns:repeat(3,1fr)}
+      .toolbar{justify-content:flex-start}
+    }
+    @media (max-width:640px){
+      .tabs{grid-template-columns:repeat(2,1fr)}
+      .board{transform:scale(.94);transform-origin:left top}
+      .maze{grid-template-columns:repeat(6,44px)}
+      .maze-cell{width:44px;height:44px;font-size:1.4rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="welcome" id="welcomeOverlay">
+    <div class="welcome-card">
+      <div class="brand-row" style="justify-content:center">
+        <div class="badge"><span class="iu-dot"></span><span id="welcomeBrand1">IU29 STEM</span></div>
+        <div class="badge" id="welcomeBrand2">Family STEM Night</div>
+        <div class="badge" id="welcomeBrand3">English / Español</div>
+      </div>
+      <h1 class="welcome-title" id="welcomeTitle">Welcome to STEM Night!</h1>
+      <p class="welcome-sub" id="welcomeSub">Build, create, code, and play together. Try the Pixel Art lab, Robot Coding Challenge, station timer, and Lucky Ozobot bonus game.</p>
+      <div class="pill-list">
+        <div class="pill" id="welcomePill1">🎨 Create Pixel Art</div>
+        <div class="pill" id="welcomePill2">🤖 Code a Robot</div>
+        <div class="pill" id="welcomePill3">🍀 Lucky Ozobot</div>
+      </div>
+      <div class="welcome-buttons">
+        <button class="green" onclick="startExperience()" id="startBtn">Start STEM Night</button>
+        <button class="ghost" onclick="toggleLanguage()" id="welcomeLangBtn">Español</button>
+        <button class="gold" onclick="requestFullscreenMode()" id="welcomeFullBtn">Go Full Screen</button>
+      </div>
+      <p class="fullscreen-note" id="welcomeNote">Tip: Full screen makes it feel like a real app on phones and projectors.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="brand-row">
+          <div class="badge"><span class="iu-dot"></span><span id="brand1">IU29 STEM</span></div>
+          <div class="badge" id="brand2">Skook29 Maker Energy</div>
+          <div class="badge" id="brand3">St. Patrick's Day STEM</div>
+        </div>
+        <h1 class="title" id="heroTitle">STEM Night Challenge Hub</h1>
+        <p class="subtitle" id="heroSub">Build, create, code, and play together. Designed for family STEM night with easy English / Spanish switching and a shamrock-powered Ozobot bonus.</p>
+      </div>
+      <div class="toolbar">
+        <input id="familyName" placeholder="Family / Team Name" />
+        <button class="ghost" id="langBtn">Español</button>
+        <button class="gold" id="soundBtn">🔊 Sound On</button>
+        <button class="ghost" onclick="requestFullscreenMode()" id="fsBtn">📱 Full Screen</button>
+      </div>
+    </section>
+
+    <div class="tabs">
+      <button class="tab active" data-screen="home" id="tabHome">🏠 Home</button>
+      <button class="tab" data-screen="pixel" id="tabPixel">🎨 Pixel Art</button>
+      <button class="tab" data-screen="robot" id="tabRobot">🤖 Robot Code</button>
+      <button class="tab" data-screen="timer" id="tabTimer">⏱ Timer</button>
+      <button class="tab" data-screen="ozobot" id="tabOzobot">🍀 Ozobot Bonus</button>
+      <button class="tab" data-screen="about" id="tabAbout">✨ STEM Night</button>
+    </div>
+
+    <section class="screen active" id="home">
+      <div class="big-grid">
+        <button class="big-btn" onclick="showScreen('pixel')">🎨 <span id="homePixel">Make pixel art and try a fun design challenge.</span></button>
+        <button class="big-btn green" onclick="showScreen('robot')">🤖 <span id="homeRobot">Build a path with code commands to reach the star.</span></button>
+        <button class="big-btn gold" onclick="showScreen('timer')">⏱ <span id="homeTimer">Run the big station timer for each activity rotation.</span></button>
+        <button class="big-btn ghost" onclick="showScreen('ozobot')">🍀 <span id="homeOzobot">St. Patrick’s Day Ozobot challenge with shamrock bonus fun.</span></button>
+      </div>
+      <div class="grid" style="margin-top:18px;">
+        <div class="card">
+          <h2 id="stationsTitle">Tonight’s STEM Stations</h2>
+          <div class="scoreline">
+            <div>🏗 <strong id="stationBuild">Build</strong></div>
+            <div>🎨 <strong id="stationArt">Art</strong></div>
+            <div>🤖 <strong id="stationCode">Coding</strong></div>
+          </div>
+          <p class="tiny" id="stationsDesc">Families rotate through building, art, and coding stations. This digital hub adds bonus challenges and helps everyone jump in fast.</p>
+          <ul>
+            <li id="bullet1">Strawbees / building challenge</li>
+            <li id="bullet2">Pixel art challenge</li>
+            <li id="bullet3">Sphero, Indi, or Ozobot coding challenge</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2 id="makerTitle">Maker Score</h2>
+          <div class="counter" id="makerScore">0</div>
+          <p class="tiny" id="makerDesc">Families earn points by completing activities in the app.</p>
+          <ol class="leaderboard" id="leaderboard">
+            <li>🌟 <span id="leaderEmpty">No scores yet — go make something awesome.</span></li>
+          </ol>
+          <div class="scoreline">
+            <button onclick="saveScore()" id="saveScoreBtn">Save My Score</button>
+            <button class="ghost" onclick="clearScores()" id="clearScoresBtn">Clear Board</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="pixel">
+      <div class="grid">
+        <div class="card">
+          <h2 id="pixelTitle">Pixel Art Creator</h2>
+          <p class="tiny" id="pixelDesc">Choose a color, click the grid, and make your own pixel masterpiece.</p>
+          <div class="palette" id="palette"></div>
+          <div class="scoreline">
+            <button onclick="clearGrid()" class="ghost" id="clearBtn">Clear</button>
+            <button onclick="randomPixelPrompt()" class="green" id="challengeBtn">Challenge Me</button>
+            <button onclick="scorePixel()" class="gold" id="scoreArtBtn">Score Art</button>
+          </div>
+          <div class="challenge-tile"><strong id="promptLabel">Prompt:</strong> <span id="pixelPrompt"></span></div>
+          <div class="challenge-tile"><span id="pixelScoreText">Your creativity score will appear here.</span></div>
+        </div>
+        <div class="card"><div id="pixelGrid" class="board"></div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="robot">
+      <div class="grid">
+        <div class="card">
+          <h2 id="robotTitle">Robot Path Challenge</h2>
+          <p class="tiny" id="robotDesc">Tap commands, then run the robot. Reach the star without crashing into obstacles.</p>
+          <div>
+            <button onclick="addCmd('F')" id="forwardBtn">Forward</button>
+            <button onclick="addCmd('L')" class="ghost" id="leftBtn">Left</button>
+            <button onclick="addCmd('R')" class="ghost" id="rightBtn">Right</button>
+            <button onclick="addCmd('J')" class="gold" id="jumpBtn">Jump</button>
+          </div>
+          <div class="program" id="program"></div>
+          <div class="scoreline">
+            <button onclick="runProgram()" class="green" id="runBtn">Run Program</button>
+            <button onclick="clearProgram()" class="red" id="resetProgramBtn">Reset Program</button>
+            <button onclick="newMaze()" class="ghost" id="newChallengeBtn">New Challenge</button>
+          </div>
+          <div class="challenge-tile"><span id="robotStatus">Robot ready for a mission.</span></div>
+        </div>
+        <div class="card"><div class="maze" id="maze"></div></div>
+      </div>
+    </section>
+
+    <section class="screen" id="timer">
+      <div class="card">
+        <h2 id="timerTitle">Station Rotation Timer</h2>
+        <p class="tiny" id="timerDesc">Set the timer for your 25-minute stations or use a shorter demo timer.</p>
+        <div class="scoreline">
+          <button onclick="startTimer(25)" class="green" id="timer25Btn">25 Minutes</button>
+          <button onclick="startTimer(5)" class="gold" id="timer5Btn">5 Minutes</button>
+          <button onclick="startTimer(1)" class="ghost" id="timer1Btn">1 Minute Demo</button>
+          <button onclick="pauseTimer()" class="red" id="pauseBtn">Pause</button>
+        </div>
+        <div class="timerDisplay" id="timerDisplay">25:00</div>
+        <div class="progress"><div id="timerBar"></div></div>
+        <div class="challenge-tile">
+          <strong id="nextStationLabel">Next station:</strong>
+          <select id="nextStationSelect">
+            <option>Build</option>
+            <option>Art</option>
+            <option>Coding</option>
+          </select>
+        </div>
+        <div class="challenge-tile"><span id="timerMessage">Timer ready.</span></div>
+      </div>
+    </section>
+
+    <section class="screen" id="ozobot">
+      <div class="grid">
+        <div class="card">
+          <h2 id="ozobotTitle">Lucky Ozobot Challenge</h2>
+          <p class="tiny" id="ozobotDesc">Help the Ozobot find the pot of gold using color-code choices and St. Patrick’s Day logic.</p>
+          <div class="challenge-tile"><strong id="ozRuleTitle">Mission:</strong> <span id="ozMission"></span></div>
+          <div id="ozChoices"></div>
+          <div class="challenge-tile"><span id="ozStatus">Pick the best code path.</span></div>
+          <div class="bonus-banner" id="shamrockBonus">🍀 SHAMROCK BONUS! +50 MAKER POINTS 🍀</div>
+          <div class="scoreline">
+            <button onclick="newOzobotChallenge()" class="green" id="newLuckyBtn">New Lucky Challenge</button>
+            <button onclick="showScreen('home')" class="ghost" id="backHomeBtn">Back Home</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 id="ozLegendTitle">Ozobot Code Ideas</h3>
+          <ul>
+            <li id="ozLegend1">Green = go / nature / shamrock path</li>
+            <li id="ozLegend2">Blue = calm / careful move</li>
+            <li id="ozLegend3">Red = stop / danger</li>
+            <li id="ozLegend4">Black lines guide the bot</li>
+          </ul>
+          <div class="challenge-tile"><strong id="ozBonusPrompt">Bonus maker idea:</strong> <span id="ozBonusText">Design a shamrock maze on paper and add code marks so the Ozobot can reach the treasure.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="about">
+      <div class="grid">
+        <div class="card">
+          <h2 id="aboutTitle">Why this STEM Hub?</h2>
+          <p id="aboutP1">This hub is built to help elementary students and families jump into hands-on STEM quickly, with playful digital prompts that connect to the real stations in the room.</p>
+          <p id="aboutP2">It works well on phones, tablets, laptops, and projectors. Use the language toggle for English or Spanish and full screen for a cleaner “app” feel.</p>
+        </div>
+        <div class="card">
+          <h2 id="aboutTitle2">What families can do</h2>
+          <ul>
+            <li id="aboutB1">Create pixel art</li>
+            <li id="aboutB2">Practice coding logic</li>
+            <li id="aboutB3">Use the giant timer</li>
+            <li id="aboutB4">Try a St. Patrick’s Day Ozobot bonus</li>
+            <li id="aboutB5">Save a team score on their device</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <p class="footer-note" id="footer">Made for STEM Night families — simple, playful, bilingual, and shamrock-powered.</p>
+  </div>
+
+<script>
+const t = {
+  en:{
+    welcomeBrand1:'IU29 STEM', welcomeBrand2:'Family STEM Night', welcomeBrand3:'English / Español',
+    welcomeTitle:'Welcome to STEM Night!', welcomeSub:'Build, create, code, and play together. Try the Pixel Art lab, Robot Coding Challenge, station timer, and Lucky Ozobot bonus game.',
+    welcomePill1:'🎨 Create Pixel Art', welcomePill2:'🤖 Code a Robot', welcomePill3:'🍀 Lucky Ozobot',
+    startBtn:'Start STEM Night', welcomeLangBtn:'Español', welcomeFullBtn:'Go Full Screen', welcomeNote:'Tip: Full screen makes it feel like a real app on phones and projectors.',
+    brand1:'IU29 STEM', brand2:'Skook29 Maker Energy', brand3:"St. Patrick's Day STEM",
+    heroTitle:'STEM Night Challenge Hub', heroSub:'Build, create, code, and play together. Designed for family STEM night with easy English / Spanish switching and a shamrock-powered Ozobot bonus.',
+    familyPlaceholder:'Family / Team Name', langBtn:'Español', soundOn:'🔊 Sound On', soundOff:'🔇 Sound Off', fsBtn:'📱 Full Screen',
+    tabHome:'🏠 Home', tabPixel:'🎨 Pixel Art', tabRobot:'🤖 Robot Code', tabTimer:'⏱ Timer', tabOzobot:'🍀 Ozobot Bonus', tabAbout:'✨ STEM Night',
+    homePixel:'Make pixel art and try a fun design challenge.', homeRobot:'Build a path with code commands to reach the star.', homeTimer:'Run the big station timer for each activity rotation.', homeOzobot:"St. Patrick’s Day Ozobot challenge with shamrock bonus fun.",
+    stationsTitle:"Tonight’s STEM Stations", stationBuild:'Build', stationArt:'Art', stationCode:'Coding', stationsDesc:'Families rotate through building, art, and coding stations. This digital hub adds bonus challenges and helps everyone jump in fast.',
+    bullet1:'Strawbees / building challenge', bullet2:'Pixel art challenge', bullet3:'Sphero, Indi, or Ozobot coding challenge',
+    makerTitle:'Maker Score', makerDesc:'Families earn points by completing activities in the app.', leaderEmpty:'No scores yet — go make something awesome.', saveScoreBtn:'Save My Score', clearScoresBtn:'Clear Board',
+    pixelTitle:'Pixel Art Creator', pixelDesc:'Choose a color, click the grid, and make your own pixel masterpiece.', clearBtn:'Clear', challengeBtn:'Challenge Me', scoreArtBtn:'Score Art', promptLabel:'Prompt:', pixelScoreWait:'Your creativity score will appear here.',
+    robotTitle:'Robot Path Challenge', robotDesc:'Tap commands, then run the robot. Reach the star without crashing into obstacles.', forwardBtn:'Forward', leftBtn:'Left', rightBtn:'Right', jumpBtn:'Jump', runBtn:'Run Program', resetProgramBtn:'Reset Program', newChallengeBtn:'New Challenge', robotReady:'Robot ready for a mission.',
+    timerTitle:'Station Rotation Timer', timerDesc:'Set the timer for your 25-minute stations or use a shorter demo timer.', timer25Btn:'25 Minutes', timer5Btn:'5 Minutes', timer1Btn:'1 Minute Demo', pauseBtn:'Pause', nextStationLabel:'Next station:', timerReady:'Timer ready.',
+    ozobotTitle:'Lucky Ozobot Challenge', ozobotDesc:'Help the Ozobot find the pot of gold using color-code choices and St. Patrick’s Day logic.', ozRuleTitle:'Mission:', ozReady:'Pick the best code path.', shamrockBonus:'🍀 SHAMROCK BONUS! +50 MAKER POINTS 🍀', newLuckyBtn:'New Lucky Challenge', backHomeBtn:'Back Home',
+    ozLegendTitle:'Ozobot Code Ideas', ozLegend1:'Green = go / nature / shamrock path', ozLegend2:'Blue = calm / careful move', ozLegend3:'Red = stop / danger', ozLegend4:'Black lines guide the bot', ozBonusPrompt:'Bonus maker idea:', ozBonusText:'Design a shamrock maze on paper and add code marks so the Ozobot can reach the treasure.',
+    aboutTitle:'Why this STEM Hub?', aboutP1:'This hub is built to help elementary students and families jump into hands-on STEM quickly, with playful digital prompts that connect to the real stations in the room.',
+    aboutP2:'It works well on phones, tablets, laptops, and projectors. Use the language toggle for English or Spanish and full screen for a cleaner “app” feel.',
+    aboutTitle2:'What families can do', aboutB1:'Create pixel art', aboutB2:'Practice coding logic', aboutB3:'Use the giant timer', aboutB4:'Try a St. Patrick’s Day Ozobot bonus', aboutB5:'Save a team score on their device',
+    footer:'Made for STEM Night families — simple, playful, bilingual, and shamrock-powered.',
+    promptList:['Make a shamrock','Make a robot','Make a rainbow','Make a smiling face','Make a star','Make a tiny house'],
+    pixelScorePrefix:'Creativity Score: ', successRobot:'Success! The robot reached the star.', crashRobot:'Oops! The robot crashed or hit a wall.', closeRobot:'Close! Try changing your commands.',
+    timerStarted:'Timer started.', timerPaused:'Timer paused.', timerRotate:'Time to rotate! Next station: ', saveAnon:'Anonymous Makers', savedMsg:'Score saved on this device.', clearedMsg:'Leaderboard cleared on this device.',
+    ozGood:'Lucky choice! Ozobot found the gold.', ozBad:'Not quite — try another code idea.',
+    ozMissions:[
+      {mission:'Your Ozobot sees a shamrock path, a rainbow path, and a stop path. Which color should guide it to the pot of gold?', choices:['Green','Blue','Red'], correct:0},
+      {mission:'The robot must move carefully around a puddle before racing home. Which path feels calm and careful?', choices:['Blue','Red','Black'], correct:0},
+      {mission:'The leprechaun says STOP before the bridge. Which color code fits best?', choices:['Red','Green','Gold'], correct:0}
+    ]
+  },
+  es:{
+    welcomeBrand1:'STEM IU29', welcomeBrand2:'Noche Familiar STEM', welcomeBrand3:'English / Español',
+    welcomeTitle:'¡Bienvenidos a la Noche STEM!', welcomeSub:'Construyan, creen, programen y jueguen juntos. Prueben el laboratorio de arte pixelado, el reto de robot, el temporizador y el juego extra de Ozobot.',
+    welcomePill1:'🎨 Crear arte pixelado', welcomePill2:'🤖 Programar un robot', welcomePill3:'🍀 Ozobot con suerte',
+    startBtn:'Comenzar la Noche STEM', welcomeLangBtn:'English', welcomeFullBtn:'Pantalla completa', welcomeNote:'Consejo: La pantalla completa hace que se sienta como una app real en teléfonos y proyectores.',
+    brand1:'STEM IU29', brand2:'Energía Maker Skook29', brand3:'STEM del Día de San Patricio',
+    heroTitle:'Centro de Desafíos de la Noche STEM', heroSub:'Construyan, creen, programen y jueguen juntos. Diseñado para una noche STEM familiar con cambio fácil entre inglés y español y un bono de Ozobot con trébol.',
+    familyPlaceholder:'Nombre de la familia o equipo', langBtn:'English', soundOn:'🔊 Sonido activado', soundOff:'🔇 Sonido apagado', fsBtn:'📱 Pantalla completa',
+    tabHome:'🏠 Inicio', tabPixel:'🎨 Arte Pixel', tabRobot:'🤖 Código Robot', tabTimer:'⏱ Temporizador', tabOzobot:'🍀 Bono Ozobot', tabAbout:'✨ Noche STEM',
+    homePixel:'Crea arte pixelado y prueba un reto divertido.', homeRobot:'Construye un camino con comandos para llegar a la estrella.', homeTimer:'Usa el gran temporizador para cada rotación de actividad.', homeOzobot:'Desafío de Ozobot del Día de San Patricio con bono de trébol.',
+    stationsTitle:'Estaciones STEM de esta noche', stationBuild:'Construcción', stationArt:'Arte', stationCode:'Programación', stationsDesc:'Las familias rotan por estaciones de construcción, arte y programación. Este centro digital agrega retos extra y ayuda a todos a participar rápidamente.',
+    bullet1:'Strawbees / reto de construcción', bullet2:'reto de arte pixelado', bullet3:'reto de programación con Sphero, Indi u Ozobot',
+    makerTitle:'Puntaje Maker', makerDesc:'Las familias ganan puntos al completar actividades en la app.', leaderEmpty:'Todavía no hay puntajes — vayan a crear algo increíble.', saveScoreBtn:'Guardar mi puntaje', clearScoresBtn:'Borrar tabla',
+    pixelTitle:'Creador de Arte Pixelado', pixelDesc:'Elige un color, toca la cuadrícula y crea tu propia obra maestra pixelada.', clearBtn:'Borrar', challengeBtn:'Dame un reto', scoreArtBtn:'Calificar arte', promptLabel:'Reto:', pixelScoreWait:'Tu puntaje de creatividad aparecerá aquí.',
+    robotTitle:'Desafío de Ruta del Robot', robotDesc:'Toca comandos y luego ejecuta el robot. Llega a la estrella sin chocar con obstáculos.', forwardBtn:'Adelante', leftBtn:'Izquierda', rightBtn:'Derecha', jumpBtn:'Saltar', runBtn:'Ejecutar programa', resetProgramBtn:'Reiniciar programa', newChallengeBtn:'Nuevo reto', robotReady:'Robot listo para una misión.',
+    timerTitle:'Temporizador de Rotación', timerDesc:'Configura el temporizador para estaciones de 25 minutos o usa uno corto de demostración.', timer25Btn:'25 minutos', timer5Btn:'5 minutos', timer1Btn:'1 minuto demo', pauseBtn:'Pausa', nextStationLabel:'Próxima estación:', timerReady:'Temporizador listo.',
+    ozobotTitle:'Desafío de Ozobot con Suerte', ozobotDesc:'Ayuda al Ozobot a encontrar la olla de oro usando colores y lógica del Día de San Patricio.', ozRuleTitle:'Misión:', ozReady:'Elige el mejor camino de código.', shamrockBonus:'🍀 ¡BONO DE TRÉBOL! +50 PUNTOS MAKER 🍀', newLuckyBtn:'Nuevo reto con suerte', backHomeBtn:'Volver al inicio',
+    ozLegendTitle:'Ideas de Código para Ozobot', ozLegend1:'Verde = avanzar / naturaleza / camino de trébol', ozLegend2:'Azul = movimiento tranquilo y cuidadoso', ozLegend3:'Rojo = detenerse / peligro', ozLegend4:'Las líneas negras guían al robot', ozBonusPrompt:'Idea extra maker:', ozBonusText:'Diseña un laberinto de trébol en papel y agrega marcas de código para que el Ozobot llegue al tesoro.',
+    aboutTitle:'¿Por qué este centro STEM?', aboutP1:'Este centro está creado para ayudar a estudiantes de primaria y a sus familias a entrar rápidamente en actividades STEM prácticas, con ideas digitales que conectan con las estaciones reales del salón.',
+    aboutP2:'Funciona bien en teléfonos, tabletas, laptops y proyectores. Usa el cambio de idioma para inglés o español y pantalla completa para una sensación más limpia de “app”.',
+    aboutTitle2:'Lo que las familias pueden hacer', aboutB1:'Crear arte pixelado', aboutB2:'Practicar lógica de programación', aboutB3:'Usar el gran temporizador', aboutB4:'Probar un bono de Ozobot del Día de San Patricio', aboutB5:'Guardar un puntaje de equipo en su dispositivo',
+    footer:'Hecho para las familias de la Noche STEM — simple, divertido, bilingüe y con energía de trébol.',
+    promptList:['Haz un trébol','Haz un robot','Haz un arcoíris','Haz una cara feliz','Haz una estrella','Haz una casita'],
+    pixelScorePrefix:'Puntaje de creatividad: ', successRobot:'¡Éxito! El robot llegó a la estrella.', crashRobot:'¡Uy! El robot chocó o golpeó una pared.', closeRobot:'¡Casi! Intenta cambiar tus comandos.',
+    timerStarted:'Temporizador iniciado.', timerPaused:'Temporizador en pausa.', timerRotate:'¡Hora de rotar! Próxima estación: ', saveAnon:'Makers anónimos', savedMsg:'Puntaje guardado en este dispositivo.', clearedMsg:'Tabla borrada en este dispositivo.',
+    ozGood:'¡Elección afortunada! El Ozobot encontró el oro.', ozBad:'Todavía no — prueba otra idea de código.',
+    ozMissions:[
+      {mission:'Tu Ozobot ve un camino de trébol, un camino de arcoíris y un camino de detenerse. ¿Qué color debe guiarlo a la olla de oro?', choices:['Verde','Azul','Rojo'], correct:0},
+      {mission:'El robot debe moverse con cuidado alrededor de un charco antes de regresar a casa. ¿Qué camino se siente tranquilo y cuidadoso?', choices:['Azul','Rojo','Negro'], correct:0},
+      {mission:'El duende dice ALTO antes del puente. ¿Qué color encaja mejor?', choices:['Rojo','Verde','Dorado'], correct:0}
+    ]
+  }
+};
+
+let lang='en', soundOn=true, makerScore=0, currentColor='#111111';
+let timerInterval=null,totalTime=1500,remaining=1500;
+let facing=1, robotPos=0, goalPos=35, obstacles=new Set([8,14,20,27]), program=[], currentOz=null;
+const colors=['#111111','#ffffff','#ff595e','#ffca3a','#8ac926','#1982c4','#6a4c93','#ff924c','#00c2a8'];
+function $(id){ return document.getElementById(id); }
+function applyTranslations(){
+  const d=t[lang];
+  const ids=['welcomeBrand1','welcomeBrand2','welcomeBrand3','welcomeTitle','welcomeSub','welcomePill1','welcomePill2','welcomePill3','startBtn','welcomeFullBtn','welcomeNote','brand1','brand2','brand3','heroTitle','heroSub','tabHome','tabPixel','tabRobot','tabTimer','tabOzobot','tabAbout','homePixel','homeRobot','homeTimer','homeOzobot','stationsTitle','stationBuild','stationArt','stationCode','stationsDesc','bullet1','bullet2','bullet3','makerTitle','makerDesc','saveScoreBtn','clearScoresBtn','pixelTitle','pixelDesc','clearBtn','challengeBtn','scoreArtBtn','promptLabel','robotTitle','robotDesc','forwardBtn','leftBtn','rightBtn','jumpBtn','runBtn','resetProgramBtn','newChallengeBtn','timerTitle','timerDesc','timer25Btn','timer5Btn','timer1Btn','pauseBtn','nextStationLabel','ozobotTitle','ozobotDesc','ozRuleTitle','newLuckyBtn','backHomeBtn','ozLegendTitle','ozLegend1','ozLegend2','ozLegend3','ozLegend4','ozBonusPrompt','ozBonusText','aboutTitle','aboutP1','aboutP2','aboutTitle2','aboutB1','aboutB2','aboutB3','aboutB4','aboutB5','footer'];
+  ids.forEach(id=>{ if($(id) && d[id]) $(id).textContent=d[id]; });
+  $('familyName').placeholder=d.familyPlaceholder;
+  $('langBtn').textContent=d.langBtn; $('welcomeLangBtn').textContent=d.welcomeLangBtn;
+  $('soundBtn').textContent=soundOn ? d.soundOn : d.soundOff; $('fsBtn').textContent=d.fsBtn;
+  $('pixelScoreText').textContent=d.pixelScoreWait; $('robotStatus').textContent=d.robotReady;
+  $('timerMessage').textContent=d.timerReady; $('ozStatus').textContent=d.ozReady; $('shamrockBonus').textContent=d.shamrockBonus;
+  renderLeaderboard(); randomPixelPrompt(); newOzobotChallenge();
+}
+function toggleLanguage(){ lang = lang==='en' ? 'es' : 'en'; applyTranslations(); }
+$('langBtn').onclick=toggleLanguage; $('welcomeLangBtn').onclick=toggleLanguage;
+$('soundBtn').onclick=()=>{ soundOn=!soundOn; $('soundBtn').textContent=soundOn ? t[lang].soundOn : t[lang].soundOff; };
+function startExperience(){ $('welcomeOverlay').style.display='none'; }
+function requestFullscreenMode(){ const el=document.documentElement; if(el.requestFullscreen){ el.requestFullscreen().catch(()=>{}); } }
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>showScreen(tab.dataset.screen)));
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelector(`.tab[data-screen="${id}"]`).classList.add('active');
+}
+function buildPalette(){
+  const p=$('palette'); p.innerHTML='';
+  colors.forEach(c=>{ const s=document.createElement('div'); s.className='swatch'+(c===currentColor?' active':''); s.style.background=c; s.onclick=()=>{ currentColor=c; buildPalette(); }; p.appendChild(s); });
+}
+function buildGrid(){
+  const g=$('pixelGrid'); g.innerHTML='';
+  for(let i=0;i<256;i++){ const c=document.createElement('div'); c.className='cell'; c.dataset.color='#ffffff'; c.onclick=()=>{ c.style.background=currentColor; c.dataset.color=currentColor; makerScore+=1; updateScore(); }; g.appendChild(c); }
+}
+function clearGrid(){ document.querySelectorAll('.cell').forEach(c=>{ c.style.background='#ffffff'; c.dataset.color='#ffffff'; }); $('pixelScoreText').textContent=t[lang].pixelScoreWait; }
+function randomPixelPrompt(){ const list=t[lang].promptList; $('pixelPrompt').textContent=list[Math.floor(Math.random()*list.length)]; }
+function scorePixel(){
+  const used=new Set([...document.querySelectorAll('.cell')].map(c=>c.dataset.color).filter(c=>c!=='#ffffff'));
+  const filled=[...document.querySelectorAll('.cell')].filter(c=>c.dataset.color!=='#ffffff').length;
+  let stars=1; if(filled>20) stars++; if(filled>45) stars++; if(used.size>3) stars++; if(used.size>5) stars++; stars=Math.min(5,stars);
+  makerScore+=stars*10; updateScore(); beep(); $('pixelScoreText').textContent=t[lang].pixelScorePrefix+'⭐'.repeat(stars);
+}
+function drawMaze(){
+  const maze=$('maze'); maze.innerHTML='';
+  for(let i=0;i<36;i++){ const d=document.createElement('div'); d.className='maze-cell'; if(i===goalPos){ d.textContent='⭐'; d.style.background='rgba(255,216,91,.2)'; } if(obstacles.has(i)){ d.textContent='🚧'; } if(i===robotPos){ d.textContent=['⬆️','➡️','⬇️','⬅️'][facing]; d.style.background='rgba(125,255,145,.18)'; } maze.appendChild(d); }
+}
+function addCmd(c){ program.push(c); renderProgram(); }
+function renderProgram(){ $('program').innerHTML=program.map(c=>`<span class="cmd">${c}</span>`).join(''); }
+function clearProgram(){ program=[]; renderProgram(); $('robotStatus').textContent=t[lang].robotReady; }
+function newMaze(){ facing=1; robotPos=0; goalPos=[29,30,35][Math.floor(Math.random()*3)]; const options=[[8,14,20,27],[7,13,22,28],[9,10,16,26]]; obstacles=new Set(options[Math.floor(Math.random()*options.length)]); clearProgram(); drawMaze(); }
+function stepForward(jump=false){
+  let move = facing===0 ? -6 : facing===1 ? 1 : facing===2 ? 6 : -1;
+  let next = robotPos + move; if(jump) next += move;
+  if(next<0 || next>35) return 'wall';
+  if((facing===1 && robotPos%6===5) || (facing===3 && robotPos%6===0)) return 'wall';
+  if(jump && ((facing===1 && robotPos%6>=4) || (facing===3 && robotPos%6<=1))) return 'wall';
+  if(obstacles.has(next)) return 'hit'; robotPos=next; return 'ok';
+}
+function runProgram(){
+  robotPos=0; facing=1; let failed=false;
+  for(const c of program){
+    if(c==='L') facing=(facing+3)%4;
+    if(c==='R') facing=(facing+1)%4;
+    if(c==='F'){ const r=stepForward(false); if(r!=='ok'){ failed=r; break; } }
+    if(c==='J'){ const r=stepForward(true); if(r!=='ok'){ failed=r; break; } }
+  }
+  drawMaze();
+  if(robotPos===goalPos){ makerScore+=25; updateScore(); beep(); $('robotStatus').textContent=t[lang].successRobot; }
+  else if(failed){ $('robotStatus').textContent=t[lang].crashRobot; }
+  else{ $('robotStatus').textContent=t[lang].closeRobot; }
+}
+function formatTime(sec){ const m=Math.floor(sec/60), s=sec%60; return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; }
+function startTimer(mins){
+  clearInterval(timerInterval); totalTime=mins*60; remaining=totalTime; $('timerMessage').textContent=t[lang].timerStarted; renderTimer();
+  timerInterval=setInterval(()=>{ remaining--; renderTimer(); if(remaining<=0){ clearInterval(timerInterval); $('timerMessage').textContent=t[lang].timerRotate + $('nextStationSelect').value; makerScore+=5; updateScore(); beep(true); createConfetti(60,['#50d7ff','#7dff91','#ffd85b','#ffffff']); } },1000);
+}
+function pauseTimer(){ clearInterval(timerInterval); $('timerMessage').textContent=t[lang].timerPaused; }
+function renderTimer(){ $('timerDisplay').textContent=formatTime(Math.max(0,remaining)); $('timerBar').style.width=Math.max(0,(remaining/totalTime)*100)+'%'; }
+function updateScore(){ $('makerScore').textContent=makerScore; }
+function saveScore(){
+  const name=$('familyName').value.trim() || t[lang].saveAnon;
+  const scores=JSON.parse(localStorage.getItem('stemNightScores')||'[]');
+  scores.push({name,score:makerScore}); scores.sort((a,b)=>b.score-a.score);
+  localStorage.setItem('stemNightScores', JSON.stringify(scores.slice(0,8))); renderLeaderboard(); $('timerMessage').textContent=t[lang].savedMsg;
+}
+function clearScores(){ localStorage.removeItem('stemNightScores'); renderLeaderboard(); $('timerMessage').textContent=t[lang].clearedMsg; }
+function renderLeaderboard(){
+  const scores=JSON.parse(localStorage.getItem('stemNightScores')||'[]');
+  if(!scores.length){ $('leaderboard').innerHTML=`<li>🌟 ${t[lang].leaderEmpty}</li>`; return; }
+  $('leaderboard').innerHTML=scores.map((s,i)=>`<li>${i+1}. <strong>${String(s.name).replace(/[&<>"']/g,m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]))}</strong> — ${s.score}</li>`).join('');
+}
+function newOzobotChallenge(){
+  const list=t[lang].ozMissions; currentOz=list[Math.floor(Math.random()*list.length)];
+  $('ozMission').textContent=currentOz.mission; $('ozChoices').innerHTML=''; $('ozStatus').textContent=t[lang].ozReady; $('shamrockBonus').style.display='none';
+  currentOz.choices.forEach((choice,i)=>{ const b=document.createElement('button'); b.textContent=choice; b.className=i===0 ? 'green' : 'ghost'; b.style.margin='8px 8px 0 0'; b.onclick=()=>answerOz(i); $('ozChoices').appendChild(b); });
+}
+function answerOz(i){
+  const correct=i===currentOz.correct;
+  if(correct){
+    makerScore+=15; updateScore(); beep(); $('ozStatus').textContent=t[lang].ozGood;
+    if(Math.random()<0.5){ makerScore+=50; updateScore(); $('shamrockBonus').style.display='block'; createConfetti(90,['#1f8c49','#3ac86f','#ffd85b','#ffffff']); beep(true); }
+  } else { $('ozStatus').textContent=t[lang].ozBad; }
+}
+function beep(long=false){
+  if(!soundOn) return;
+  try{ const ctx=new (window.AudioContext||window.webkitAudioContext)(); const osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type='sine'; osc.frequency.value=long ? 660 : 520; osc.connect(gain); gain.connect(ctx.destination); osc.start(); gain.gain.setValueAtTime(.2,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + (long ? .65 : .18)); osc.stop(ctx.currentTime + (long ? .65 : .18)); }catch(e){}
+}
+function createConfetti(count=50,palette=['#50d7ff','#7dff91','#ffd85b','#fff']){
+  for(let i=0;i<count;i++){ const d=document.createElement('div'); d.className='confetti'; d.style.left=Math.random()*100+'vw'; d.style.background=palette[Math.floor(Math.random()*palette.length)]; d.style.animationDuration=(2.5+Math.random()*2.5)+'s'; d.style.transform=`translateY(0) rotate(${Math.random()*360}deg)`; document.body.appendChild(d); setTimeout(()=>d.remove(),5500); }
+}
+buildPalette(); buildGrid(); newMaze(); renderTimer(); applyTranslations(); updateScore();
+</script>
+</body>
+</html>
